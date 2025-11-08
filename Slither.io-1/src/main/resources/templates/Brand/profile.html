@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang cá nhân</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+        .profile-container {
+            max-width: 550px;
+            margin: 80px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .balance {
+            font-size: 22px;
+            font-weight: bold;
+            color: #007bff;
+            margin: 15px 0;
+        }
+        .info {
+            margin: 15px 0;
+            line-height: 1.6;
+            color: #555;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 18px;
+            margin: 8px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            color: white;
+            transition: 0.3s;
+        }
+        .btn-nap { background-color: #28a745; }
+        .btn-rut { background-color: #dc3545; }
+        .btn:hover { opacity: 0.9; }
+
+        /* form popup */
+        .form-popup {
+            display: none;
+            margin-top: 20px;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        input[type="number"],
+        input[type="text"] {
+            padding: 8px;
+            width: 80%;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .form-popup button {
+            margin: 0 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-container" th:each="u : ${user}">
+        <h2 th:text="${session.brand}">Tên thương hiệu</h2>
+        <div class="balance">Số tiền: <span th:text="${u.vi}">0</span> ₫</div>
+
+        <div class="info">
+            <div>🏦 Ngân hàng: <span>Vietcombank</span></div>
+            <div>💳 Số tài khoản: <span>1234567890</span></div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-nap" onclick="toggleForm('nap')">Nạp tiền</button>
+            <button class="btn btn-rut" onclick="toggleForm('rut')">Rút tiền</button>
+        </div>
+
+        <!-- Form nạp tiền -->
+        <div id="formNap" class="form-popup">
+            <form th:action="@{/nap-tien}" method="post">
+                <h3>Nhập số tiền cần nạp</h3>
+                <input type="number" name="amount" min="1000" step="1000" placeholder="Nhập số tiền..." required>
+                <br>
+                <button type="submit" class="btn btn-nap">Xác nhận nạp</button>
+                <button type="button" class="btn btn-rut" onclick="closeForm('nap')">Hủy</button>
+            </form>
+        </div>
+
+        <!-- Form rút tiền -->
+        <div id="formRut" class="form-popup">
+            <form th:action="@{/rut-tien}" method="post">
+                <h3>Nhập số tiền cần rút</h3>
+                <input type="number" name="amount" min="1000" step="1000" placeholder="Nhập số tiền..." required>
+                <br>
+                <button type="submit" class="btn btn-rut">Xác nhận rút</button>
+                <button type="button" class="btn btn-nap" onclick="closeForm('rut')">Hủy</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleForm(type) {
+            const formNap = document.getElementById("formNap");
+            const formRut = document.getElementById("formRut");
+
+            if (type === 'nap') {
+                formNap.style.display = formNap.style.display === "block" ? "none" : "block";
+                formRut.style.display = "none";
+            } else {
+                formRut.style.display = formRut.style.display === "block" ? "none" : "block";
+                formNap.style.display = "none";
+            }
+        }
+
+        function closeForm(type) {
+            if (type === 'nap') document.getElementById("formNap").style.display = "none";
+            if (type === 'rut') document.getElementById("formRut").style.display = "none";
+        }
+    </script>
+</body>
+</html>

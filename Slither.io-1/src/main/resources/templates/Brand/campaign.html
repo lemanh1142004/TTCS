@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta name="_csrf" th:content="${_csrf.token}"/>
+<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo Campaign Mới - KOL Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, rgb(255, 255, 255) 0%, rgb(255, 255, 255) 50%, rgb(255, 255, 255) 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .back-btn {
+            background: linear-gradient(45deg, rgb(255, 255, 255), rgb(255, 255, 255));
+            color: rgb(64, 0, 64);
+            border: none;
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(45deg, rgb(255, rgb(255, 255, 255)5), #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Main Form */
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-intro {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .intro-title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .intro-subtitle {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .form-section {
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .form-label.required::after {
+            content: " *";
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 15px 18px;
+            border: 2px solid #e0e6ff;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+            font-family: inherit;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 120px;
+            line-height: 1.6;
+        }
+
+        .form-help {
+            font-size: 13px;
+            color: #666;
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        /* Budget Section */
+        .budget-container {
+            display: flex;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .budget-input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .budget-display {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #667eea;
+            font-weight: bold;
+            pointer-events: none;
+            font-size: 14px;
+        }
+
+        .currency-select {
+            width: 100px;
+            flex-shrink: 0;
+        }
+
+        /* Date Section */
+        .date-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .date-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .date-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        /* Brief Templates */
+        .template-section {
+            background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+            border: 2px solid #e0e6ff;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .template-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .template-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .template-btn {
+            background: white;
+            border: 2px solid #e0e6ff;
+            border-radius: 10px;
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .template-btn:hover {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .brief-tips {
+            background: rgba(102, 126, 234, 0.05);
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .tips-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .tips-list {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 160px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        /* Preview Section */
+        .preview-section {
+            background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+            border: 2px solid #e0e6ff;
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .preview-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .preview-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .preview-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .preview-item:last-child {
+            border-bottom: none;
+        }
+
+        .preview-label {
+            color: #666;
+            font-weight: 500;
+            min-width: 120px;
+        }
+
+        .preview-value {
+            color: #333;
+            font-weight: bold;
+            text-align: right;
+            flex: 1;
+        }
+
+        .preview-brief {
+            background: #f8f9ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 8px;
+            white-space: pre-wrap;
+            font-family: inherit;
+            line-height: 1.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 10px;
+            }
+
+            .form-container {
+                padding: 25px;
+            }
+
+            .header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .budget-container {
+                flex-direction: column;
+            }
+
+            .date-container {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .template-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 280px;
+            }
+        }
+
+        /* Loading State */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .btn.loading::after {
+            content: "...";
+            animation: loading 1s infinite;
+        }
+
+        @keyframes loading {
+            0%, 33% { content: "."; }
+            34%, 66% { content: ".."; }
+            67%, 100% { content: "..."; }
+        }
+    </style>
+</head>
+<body>
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KOL Connect - Đăng tin tuyển dụng</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="styles.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg bg-white shadow-sm">
+      <div class="container">
+        <a class="navbar-brand fw-bold text-primary" href="poster.html">KOL <span class="text-primary-emphasis">Connect</span></a>
+        <ul class="navbar-nav ms-auto align-items-center gap-2">
+          <li class="nav-item"><a class="nav-link" th:href="@{/brand/home}">Bảng điều khiển</a></li>
+          
+        </ul>
+      </div>
+    </nav>
+
+    <div class="container-fluid">
+      <div class="row">
+        <aside class="col-lg-3 col-xl-2 border-end bg-white min-vh-100 p-0">
+          <div class="list-group list-group-flush rounded-0">
+            <div class="list-group-item d-flex align-items-center gap-2">
+              <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width:40px;height:40px;">HR</div>
+<div class="small" id="employerGreeting" th:text="${session.brand}">—</div>
+            </div>
+            <a class="list-group-item list-group-item-action" th:href="@{/brand/Contract}"><i class="bi bi-gear me-2"></i>Hồ sơ</a>
+            <a class="list-group-item list-group-item-action active" th:href="@{/brand/create}"><i class="bi bi-file-earmark-plus me-2"></i>Đăng tin</a>
+            <a class="list-group-item list-group-item-action" th:href="@{/brand/campaign}"><i class="bi bi-card-checklist me-2"></i>Quản lý tin</a>
+            <a class="list-group-item list-group-item-action" th:href="@{/brand/home}"><i class="bi bi-envelope-paper me-2"></i>Hồ sơ ứng tuyển</a>
+            <a class="list-group-item list-group-item-action" onclick="viewAnalytics()"><i class="bi bi-graph-up-arrow me-2"></i>Chiến dịch</a>
+            <a class="list-group-item list-group-item-action" href="#"><i class="bi bi-bar-chart-line me-2"></i>Báo cáo</a>
+            <div class="list-group-item">
+              <div class="d-flex align-items-center justify-content-between">
+                <span class="fw-semibold"><i class="bi bi-envelope-paper me-2"></i>Hồ sơ ứng tuyển</span>
+                <span class="badge bg-primary" id="inboxCount">0</span>
+              </div>
+              <div class="mt-3 vstack gap-2" id="applicationsList">
+                <div class="text-secondary small">Chưa có hồ sơ.</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+       
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+  
+
+
+
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <button class="back-btn" onclick="goBack()">
+                <span>←</span> Quay lại Dashboard
+            </button>
+            <h1 class="header-title">Tạo Campaign Mới</h1>
+        </header>
+
+        <!-- Form Container -->
+        <div class="form-container">
+            <div class="form-intro">
+                <h2 class="intro-title">Tạo chiến dịch marketing với KOL</h2>
+                <p class="intro-subtitle">Điền thông tin để bắt đầu kết nối với những KOL phù hợp nhất</p>
+            </div>
+
+            <form id="campaignForm"  method="post" >
+                <!-- Campaign Name -->
+                    <input type="hidden" id="csrf" name="_csrf" th:value="${_csrf.token}"/>
+                
+                <div class="form-section">
+                    <h3 class="section-title">
+                        📝 Thông tin cơ bản
+                    </h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Tên Campaign</label>
+                        <input type="text" 
+                               class="form-input" 
+                               name="name" 
+                               placeholder="VD: Summer Fashion Collection 2024, Tech Product Launch Q1..." 
+                               required 
+                               maxlength="255">
+                        <div class="form-help">Tên campaign sẽ hiển thị cho KOL khi tìm kiếm cơ hội hợp tác</div>
+                    </div>
+                </div>
+
+                <!-- Budget -->
+                <div class="form-section">
+                    <h3 class="section-title">
+                        💰 Ngân sách
+                    </h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Ngân sách dự kiến</label>
+                        <div class="budget-container">
+                            <div class="budget-input-wrapper">
+                                <input type="text" 
+                                       class="form-input" 
+                                       name="budget_display" 
+                                       placeholder="Nhập số tiền (VD: 10000000)" 
+                                       oninput="formatBudgetInput(this)">
+                                <input type="hidden" name="budget_cents">
+                                <div class="budget-display" id="budgetDisplay"></div>
+                            </div>
+                            <select class="form-select currency-select" name="currency">
+                                <option value="VND" selected>VNĐ</option>
+                                <option value="USD">USD</option>
+                            </select>
+                        </div>
+                        <div class="form-help">Ngân sách sẽ được lưu dưới dạng cents (nhân 100 để tránh floating point). Để trống nếu chưa xác định.</div>
+                    </div>
+                </div>
+
+                <!-- Timeline -->
+                <div class="form-section">
+                    <h3 class="section-title">
+                        📅 Thời gian thực hiện
+                    </h3>
+                    
+                    <div class="form-group">
+                        <div class="date-container">
+                            <div class="date-group">
+                                <label class="date-label">Ngày bắt đầu</label>
+                                <input type="date" class="form-input" name="start_date">
+                            </div>
+                            <div class="date-group">
+                                <label class="date-label">Ngày kết thúc</label>
+                                <input type="date" class="form-input" name="end_date">
+                            </div>
+                        </div>
+                        <div class="form-help">Thời gian dự kiến thực hiện campaign. Có thể để trống và cập nhật sau.</div>
+                    </div>
+                </div>
+
+                <!-- Brief -->
+                <div class="form-section">
+                    <h3 class="section-title">
+                        📋 Brief cho KOL
+                    </h3>
+
+                    <!-- Template Section -->
+                    <div class="template-section">
+                        <div class="template-title">
+                            ⚡ Tạo Brief nhanh với Template
+                        </div>
+                        <div class="template-buttons">
+                            <button type="button" class="template-btn" onclick="applyTemplate('fashion')">
+                                👗 Thời trang & Làm đẹp
+                            </button>
+                            <button type="button" class="template-btn" onclick="applyTemplate('food')">
+                                🍕 Ẩm thực & F&B
+                            </button>
+                            <button type="button" class="template-btn" onclick="applyTemplate('tech')">
+                                💻 Công nghệ & Điện tử
+                            </button>
+                            <button type="button" class="template-btn" onclick="applyTemplate('travel')">
+                                ✈️ Du lịch & Lifestyle
+                            </button>
+                        </div>
+                        
+                        <div class="brief-tips">
+                            <div class="tips-title">💡 Brief tốt nên bao gồm:</div>
+                            <div class="tips-list">
+                                • Mô tả sản phẩm/dịch vụ chi tiết<br>
+                                • Mục tiêu campaign (tăng awareness, drive sales, engagement...)<br>
+                                • Đối tượng khách hàng mục tiêu<br>
+                                • Loại content mong muốn (post, story, reel, video...)<br>
+                                • Hashtag, mentions, tone & manner yêu cầu<br>
+                                • Yêu cầu về KOL (followers, độ tuổi, lĩnh vực...)
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Nội dung Brief</label>
+                        <textarea class="form-textarea" 
+                                  name="brief" 
+                                  placeholder="Nhập brief chi tiết cho campaign của bạn...
+
+VD: 
+🎯 MỤC TIÊU: Quảng bá bộ sưu tập thời trang mùa hè 2024
+
+👥 TARGET: Phụ nữ 20-35 tuổi, yêu thích thời trang trendy
+
+📱 CONTENT: 1 post feed + 2-3 stories showcasing outfit
+
+#️⃣ HASHTAG: #SummerVibes2024 #FashionTrend @brandname
+
+🎬 TONE: Tươi trẻ, năng động, phù hợp phong cách cá nhân KOL
+
+⏰ TIMELINE: Post trong vòng 5 ngày sau khi nhận sản phẩm" 
+                                  required
+                                  rows="12"></textarea>
+                        <div class="form-help">Brief chi tiết giúp KOL hiểu rõ yêu cầu và tạo ra content chất lượng đúng mong muốn của bạn.</div>
+                    </div>
+                    
+                    
+                       <div class="form-group">
+                        <label class="form-label required">Yêu cầu</label>
+                        <textarea class="form-textarea" 
+                                  name="yeucau" 
+                                  placeholder="Nhập yêu cầu của bạn" required></textarea>
+                        <div class="form-help">Brief chi tiết giúp KOL hiểu rõ yêu cầu và tạo ra content chất lượng đúng mong muốn của bạn.</div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+               
+
+                    <button type="button" class="btn btn-secondary" onclick="previewCampaign()">
+                        👁️ Xem trước
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        🚀 Tạo Campaign
+                    </button>
+                </div>
+            </form>
+
+            <!-- Preview Section -->
+            <div class="preview-section" id="previewSection">
+                <div class="preview-title">
+                    👁️ Xem trước Campaign
+                </div>
+                <div class="preview-card" id="previewContent">
+                    <!-- Preview content will be populated by JavaScript -->
+                </div>
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="hidePreview()">
+                        ✏️ Chỉnh sửa
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="submitFromPreview()">
+                        🚀 Xác nhận tạo Campaign
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <script>
+  // ===== CSRF helpers =====
+  function getCsrf() {
+    const token  = document.querySelector('meta[name="_csrf"]')?.content || '';
+    const header = document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
+    return { token, header };
+  }
+
+  // ===== Điều hướng =====
+  function goBack() {
+    if (hasUnsavedChanges()) {
+      if (!confirm('Bạn có thay đổi chưa lưu. Bạn có chắc muốn rời khỏi trang?')) return;
+    }
+    window.history.back();
+  }
+
+  function hasUnsavedChanges() {
+    const form = document.getElementById('campaignForm');
+    if (!form) return false;
+    const inputs = form.querySelectorAll('input, textarea, select');
+    for (let input of inputs) {
+      if ((input.type !== 'hidden') && input.value.trim() !== '') return true;
+    }
+    return false;
+  }
+
+  // ===== Budget formatting =====
+  function formatBudgetInput(input) {
+    let value = input.value.replace(/[^\d]/g, '');
+    const hidden = document.querySelector('input[name="budget_cents"]');
+    const currencySel = document.querySelector('select[name="currency"]');
+    const displayEl   = document.getElementById('budgetDisplay');
+
+    if (!hidden || !currencySel || !displayEl) return;
+
+    if (value) {
+      const formatted = new Intl.NumberFormat('vi-VN').format(value);
+      input.value = formatted;
+      hidden.value = value; // gửi “đồng” lên BE như hiện tại
+      displayEl.textContent = `${formatted} ${currencySel.value}`;
+    } else {
+      hidden.value = '';
+      displayEl.textContent = '';
+    }
+  }
+
+  // ===== Preview =====
+  function previewCampaign() {
+    const form = document.getElementById('campaignForm');
+    if (!form) return;
+
+    const requiredFields = form.querySelectorAll('[required]');
+    let isValid = true, firstInvalid = null;
+
+    requiredFields.forEach(field => {
+      const ok = !!field.value.trim();
+      field.style.borderColor = ok ? '#e0e6ff' : '#e74c3c';
+      field.style.boxShadow   = ok ? '' : '0 0 0 3px rgba(231, 76, 60, 0.1)';
+      if (!ok && !firstInvalid) firstInvalid = field;
+      isValid = isValid && ok;
+    });
+
+    if (!isValid) {
+      alert('Vui lòng điền đầy đủ thông tin bắt buộc!');
+      firstInvalid?.focus();
+      return;
+    }
+
+    const fd = new FormData(form);
+    generatePreview(fd);
+    showPreview();
+  }
+
+  function generatePreview(fd) {
+    const previewContent = document.getElementById('previewContent');
+    if (!previewContent) return;
+
+    const name        = fd.get('name') || '';
+    const budgetCents = fd.get('budget_cents') || '';
+    const currency    = fd.get('currency') || 'VND';
+    const startDate   = fd.get('start_date') || '';
+    const endDate     = fd.get('end_date') || '';
+    const brief       = (fd.get('brief') || '').toString();
+    const yeucau      = (fd.get('yeucau') || '').toString(); // ✅ sửa undefined
+
+    let budgetDisplay = 'Chưa xác định';
+    if (budgetCents) {
+      const formatted = new Intl.NumberFormat('vi-VN').format(budgetCents);
+      budgetDisplay = `${formatted} ${currency}`;
+    }
+
+    let timeline = 'Chưa xác định';
+    if (startDate || endDate) {
+      if (startDate && endDate)   timeline = `${formatDate(startDate)} → ${formatDate(endDate)}`;
+      else if (startDate)         timeline = `Từ ${formatDate(startDate)}`;
+      else                        timeline = `Đến ${formatDate(endDate)}`;
+    }
+
+    previewContent.innerHTML = `
+      <div class="preview-item">
+        <span class="preview-label">Tên Campaign:</span>
+        <span class="preview-value">${escapeHtml(name)}</span>
+      </div>
+      <div class="preview-item">
+        <span class="preview-label">Ngân sách:</span>
+        <span class="preview-value">${budgetDisplay}</span>
+      </div>
+      <div class="preview-item">
+        <span class="preview-label">Thời gian:</span>
+        <span class="preview-value">${timeline}</span>
+      </div>
+      <div class="preview-item">
+        <span class="preview-label">Brief:</span>
+        <div class="preview-brief">${nl2br(escapeHtml(brief))}</div>
+      </div>
+      <div class="preview-item">
+        <span class="preview-label">Yêu cầu:</span>
+        <div class="preview-brief">${nl2br(escapeHtml(yeucau))}</div>
+      </div>
+    `;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+  function nl2br(str) {
+    return str.replace(/\n/g, '<br>');
+  }
+
+  function formatDate(dateString) {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    return isNaN(date.getTime()) ? '' : date.toLocaleDateString('vi-VN');
+  }
+
+  function showPreview() {
+    const el = document.getElementById('previewSection');
+    if (!el) return;
+    el.style.display = 'block';
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function hidePreview() {
+    const el = document.getElementById('previewSection');
+    if (!el) return;
+    el.style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function submitFromPreview() {
+    document.getElementById('campaignForm')?.dispatchEvent(new Event('submit'));
+  }
+
+  // ===== Submit form (REAL fetch, no fake success) =====
+  document.getElementById('campaignForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const submitBtn = document.querySelector('.btn-primary[type="submit"]') || document.querySelector('.btn-primary');
+    if (submitBtn?.classList.contains('loading')) return;
+
+    const form = e.currentTarget;
+    const fd   = new FormData(form);
+    const payload = {
+      name: fd.get('name'),
+      budget_cents: fd.get('budget_cents') ? parseInt(fd.get('budget_cents'), 10) : null,
+      currency: fd.get('currency'),
+      start_date: fd.get('start_date') || null,
+      end_date: fd.get('end_date') || null,
+      brief: fd.get('brief'),
+      yeucau: fd.get('yeucau')
+    };
+
+    // validate tối thiểu
+    if (!payload.name || !payload.brief || !payload.yeucau) {
+      alert('Vui lòng điền đủ các trường bắt buộc!');
+      return;
+    }
+
+    submitBtn?.classList.add('loading');
+    submitBtn.textContent = 'Đang tạo campaign...';
+
+    try {
+      const { token, header } = getCsrf();
+
+      // ĐÚNG URL: vì backend @RequestMapping("/brandAPI") + @PostMapping("/campaign")
+      const res = await fetch('/brandAPI/campaign', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          [header]: token
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const raw = await res.text();
+      let data; try { data = JSON.parse(raw); } catch { data = { raw }; }
+
+      if (!res.ok) {
+        const msg = data?.error || data?.message || ('HTTP ' + res.status);
+        alert('❌ Tạo campaign thất bại: ' + msg);
+        console.error('Response body:', data);
+        return;
+      }
+
+      alert('🎉 Tạo campaign thành công! ID: ' + (data?.id ?? '(unknown)'));
+      // window.location.href = '/brand/campaigns';
+    } catch (err) {
+      alert('❌ Lỗi mạng/JS: ' + (err?.message || err));
+      console.error(err);
+    } finally {
+      submitBtn?.classList.remove('loading');
+      submitBtn.textContent = '🚀 Tạo Campaign';
+    }
+  });
+
+  // ===== Init =====
+  document.addEventListener('DOMContentLoaded', () => {
+    loadDraft();
+
+    // Min date = hôm nay
+    const today = new Date().toISOString().split('T')[0];
+    const startEl = document.querySelector('input[name="start_date"]');
+    const endEl   = document.querySelector('input[name="end_date"]');
+    if (startEl) startEl.min = today;
+    if (endEl)   endEl.min   = today;
+
+    startEl?.addEventListener('change', function() {
+      if (endEl) endEl.min = this.value || today;
+    });
+  });
+
+  // ===== Draft (khôi phục bản nháp) =====
+  function loadDraft() {
+    const draft = localStorage.getItem('campaign_draft');
+    if (!draft) return;
+
+    const draftData = JSON.parse(draft);
+    const form = document.getElementById('campaignForm');
+    if (!form) return;
+
+    Object.keys(draftData).forEach(key => {
+      if (key === 'saved_at') return;
+      const field = form.querySelector(`[name="${key}"]`);
+      if (!field) return;
+
+      if (key === 'budget_cents' && draftData[key]) {
+        const displayField = form.querySelector('[name="budget_display"]');
+        if (displayField) {
+          displayField.value = new Intl.NumberFormat('vi-VN').format(draftData[key]);
+          formatBudgetInput(displayField);
+        }
+      } else {
+        field.value = draftData[key] || '';
+      }
+    });
+
+    if (!confirm('Tìm thấy bản nháp đã lưu. Bạn có muốn khôi phục không?')) {
+      form.reset();
+      localStorage.removeItem('campaign_draft');
+    }
+  }
+
+ 
+</script>
+
+</body>
+</html>

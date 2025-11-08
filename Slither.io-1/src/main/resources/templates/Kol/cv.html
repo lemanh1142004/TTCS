@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8" />
+  <title>Form CV KOL</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#0f172a; --panel:#0b1220; --card:#111827; --border:#1f2937;
+      --text:#e5e7eb; --muted:#94a3b8; --accent:#3b82f6; --accent-2:#06b6d4; --danger:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:linear-gradient(180deg,#0b1220,#0f172a);color:var(--text)}
+    .container{max-width:960px;margin:24px auto;padding:16px}
+    .notice{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);color:#cfe3ff;padding:12px 14px;border-radius:12px;margin-bottom:16px}
+    h1{text-align:center;margin:10px 0 18px}
+    .card{background:rgba(17,24,39,.7);backdrop-filter:blur(6px);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+    .section-title{font-size:18px;margin:0 0 12px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    @media (max-width:780px){ .grid{grid-template-columns:1fr} }
+    label{display:block;font-weight:600;margin-top:4px;font-size:13px;color:#cbd5e1}
+    .required::after{content:" *";color:#fca5a5}
+    input, textarea{
+      width:100%;padding:10px 12px;margin-top:6px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text)
+    }
+    input:focus, textarea:focus{outline:2px solid var(--accent);border-color:#2563eb}
+    textarea{min-height:110px;resize:vertical}
+    .hint{font-size:12px;color:var(--muted);margin-top:6px}
+    .error{font-size:12px;color:var(--danger);margin-top:6px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
+    .btn{padding:10px 16px;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--text);cursor:pointer;text-decoration:none}
+    .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));border-color:#1f3c87}
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="notice">⚠️ <b>Chú ý:</b> Nếu không nhập đúng dữ liệu, hồ sơ có thể <u>không được duyệt</u>.</div>
+    <h1>Form CV KOL</h1>
+
+    <form th:action="@{/kol/sendCV}" th:object="${cv}" method="post">
+      <!-- CSRF -->
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+      <!-- 1. Thông tin cá nhân -->
+      <div class="card">
+        <div class="section-title">1. Thông tin cá nhân</div>
+        <div class="grid">
+          <div>
+            <label class="required">Họ và tên</label>
+            <input type="text" th:field="*{username}" placeholder="Nguyễn Văn A" required />
+            <div class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+          </div>
+
+          <div>
+            <label>Ngày sinh</label>
+            <input type="date" th:field="*{birthday}" autocomplete="bday" />
+          </div>
+
+          <div>
+            <label>Số điện thoại</label>
+            <input type="tel" th:field="*{phone}" inputmode="tel" placeholder="090xxxxxxx" />
+            <div class="hint">Nhập số di động để tiện liên hệ.</div>
+          </div>
+
+          <div>
+            <label>Email</label>
+            <input type="email" th:field="*{email}" autocomplete="email" placeholder="you@example.com" />
+          </div>
+
+          <div>
+            <label>Link mạng xã hội chính</label>
+            <input type="url" th:field="*{mainSocial}" placeholder="https://tiktok.com/@yourname" pattern="https?://.*" />
+            <div class="hint">Dán link profile chính (TikTok/Instagram/Facebook...).</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Giới thiệu -->
+      <div class="card">
+        <div class="section-title">2. Giới thiệu bản thân</div>
+        <textarea th:field="*{about}" placeholder="Viết 3–5 câu về phong cách, lĩnh vực, thế mạnh..."></textarea>
+      </div>
+
+      <!-- 3. Mạng xã hội -->
+      <div class="card">
+        <div class="section-title">3. Thông tin mạng xã hội</div>
+        <div class="grid">
+          <div>
+            <label>Nền tảng</label>
+            <input type="text" th:field="*{platform}" placeholder="TikTok / Instagram / Facebook..." />
+          </div>
+          <div>
+            <label>Tài khoản</label>
+            <input type="text" th:field="*{account}" placeholder="@your.handle" />
+          </div>
+          <div>
+            <label>Số followers</label>
+            <input type="number" th:field="*{followers}" min="0" step="1" placeholder="Ví dụ: 120000" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Kinh nghiệm -->
+      <div class="card">
+        <div class="section-title">4. Kinh nghiệm hợp tác</div>
+        <textarea th:field="*{experience}" placeholder="Ví dụ:
+- Thương hiệu: ...
+- Tên campaign: ...
+- Vai trò/kết quả: ..."></textarea>
+      </div>
+
+      <!-- 5. Kỹ năng -->
+      <div class="card">
+        <div class="section-title">5. Kỹ năng & thế mạnh</div>
+        <textarea th:field="*{skills}" placeholder="Ví dụ: sáng tạo nội dung, livestream, dựng video, phân tích insight..."></textarea>
+        <div class="hint">Bạn có thể nhập dạng danh sách, phân tách bằng dấu phẩy để dễ hiển thị.</div>
+      </div>
+
+      <!-- 6. Thành tích -->
+      <div class="card">
+        <div class="section-title">6. Thành tích & giải thưởng (nếu có)</div>
+        <textarea th:field="*{awards}" placeholder="Ví dụ: Top 10 Influencer 2024, Creator Award Bạc..."></textarea>
+      </div>
+
+      <div class="actions">
+        <a class="btn" th:href="@{/kol/home}">← Quay lại</a>
+        <button class="btn btn-primary" type="submit">Gửi CV</button>
+      </div>
+    </form>
+  </div>
+</body>
+</html>

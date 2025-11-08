@@ -1,0 +1,72 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Biểu đồ số lượng đăng ký theo campaign</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head>
+<body style="max-width:900px;margin:24px auto;font-family:sans-serif">
+  <h2>Biểu đồ số lượng đăng ký theo campaign</h2>
+  <div style="height:420px"><canvas id="bar"></canvas></div>
+	<div style="text-align: center; margin-top: 2rem;">
+			<button type="button" class="btn-return" onclick="history.back()">
+				← Quay lại</button>
+		</div>
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  // Lấy dữ liệu từ model (Spring Controller truyền qua)
+  // statsJson là chuỗi JSON, cần parse thành mảng JS object
+  const stats = JSON.parse(/*[[${statsJson}]]*/ '[]');
+
+  // Tạo mảng nhãn cho trục X: nếu có tên campaign thì lấy,
+  // còn nếu null thì fallback thành "Campaign #<id>"
+  const labels = stats.map(s => s.campaignName ?? `Campaign #${s.campaignId}`);
+
+  // Tạo mảng giá trị (số lượng đăng ký) cho trục Y
+  const values = stats.map(s => s.cnt);
+
+  // Khởi tạo biểu đồ Chart.js, gắn vào <canvas id="bar">
+  new Chart(document.getElementById('bar'), {
+    type: 'bar',          // Loại biểu đồ: cột (bar chart)
+
+    data: {               // Dữ liệu cho biểu đồ
+      labels,             // Trục X: tên các campaign
+      datasets: [{        // Mỗi "dataset" = một nhóm dữ liệu trên biểu đồ
+        label: 'Số đăng ký', // Tên nhóm dữ liệu (hiện trong legend)
+        data: values         // Trục Y: số lượng ứng viên tương ứng với từng campaign
+      }]
+    },
+
+    options: {             // Cấu hình bổ sung
+      responsive: true,    // Biểu đồ tự co giãn theo màn hình
+
+      scales: {            // Cấu hình trục
+        y: {               // Trục Y (số lượng đăng ký)
+          beginAtZero: true, // Luôn bắt đầu từ 0
+          ticks: {           // Cách hiển thị số trên trục
+            stepSize: 1,     // Mỗi vạch tăng 1 đơn vị
+            callback: (v) => 
+              // Hiển thị số nguyên (1, 2, 3...) thay vì 1.0, 2.0
+              Number(v).toLocaleString('vi-VN', { maximumFractionDigits: 0 })
+          }
+        }
+      },
+
+      plugins: {           // Các plugin của Chart.js
+        tooltip: {         // Cấu hình tooltip (hiện khi hover)
+          callbacks: {
+            label: (ctx) =>
+              // Tooltip chỉ hiển thị số nguyên gọn gàng
+              ` ${Number(ctx.parsed.y).toLocaleString('vi-VN', { maximumFractionDigits: 0 })}`
+          }
+        },
+        legend: { display: true } // Hiện phần chú thích (legend)
+      }
+    }
+  });
+
+  /*]]>*/
+</script>
+
+</body>
+</html>

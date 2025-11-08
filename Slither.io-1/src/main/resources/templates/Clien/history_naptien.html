@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lịch sử nạp tiền</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --muted: #9ca3af;
+      --text: #e5e7eb;
+      --accent: #22c55e;
+      --border: #1f2937;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px; background: var(--bg);
+      color: var(--text); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, Apple Color Emoji, Segoe UI Emoji;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .header {
+      display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;
+    }
+    .title { font-size: 22px; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 14px; }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%; border-collapse: collapse; min-width: 900px;
+    }
+    thead th {
+      text-align: left; font-size: 12px; letter-spacing: .04em;
+      text-transform: uppercase; color: var(--muted);
+      padding: 14px 16px; background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; backdrop-filter: blur(6px);
+    }
+    tbody td {
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tbody tr:hover { background: rgba(255,255,255,0.03); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+    .amount { font-weight: 700; }
+    .badge {
+      display:inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; border:1px solid var(--border); color: var(--text);
+      background: rgba(255,255,255,0.03);
+    }
+    .badge.new { border-color: rgba(34,197,94,.4); color: #bbf7d0; }
+    .muted { color: var(--muted); }
+    .empty {
+      padding: 28px; text-align: center; color: var(--muted);
+    }
+    .pill {
+      display:inline-flex; align-items:center; gap:8px; font-size:12px; color: var(--muted);
+    }
+    .pill-dot { width:8px; height:8px; background: var(--accent); border-radius:50%; }
+    .nowrap { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <div class="title">Lịch sử nạp tiền</div>
+        <div class="subtitle" th:text="'Tổng số bản ghi: ' + ${#lists.size(naptien)}"></div>
+      </div>
+      <div class="pill">
+        <span class="pill-dot"></span>
+        <span>Cập nhật theo thời gian thực</span>
+      </div>
+    </div>
+  <div th:if="${session.vnpay != null}">
+  <!-- Nếu có user -->
+  <a th:if="${session.user != null}"
+     th:href="@{/kol/home}" class="back-link">← Quay lại trang trước</a>
+
+  <!-- Nếu không có user nhưng có brand_id -->
+  <a th:if="${session.user == null and session.brand_id != null}"
+     th:href="@{/brand/home}" class="back-link">← Quay lại trang trước</a>
+
+  <!-- Nếu chẳng có user cũng chẳng có brand_id -->
+  <a th:if="${session.user == null and session.brand_id == null}"
+     href="javascript:history.back()" class="back-link">← Quay lại trang trước</a>
+</div>
+
+<!-- Nếu KHÔNG có vnpay thì chỉ hiện nút back -->
+<div th:if="${session.vnpay == null}">
+  <a href="javascript:history.back()" class="back-link">← Quay lại trang trước</a>
+</div>
+    <div class="card">
+      <div class="table-wrap" th:if="${naptien != null and !#lists.isEmpty(naptien)}">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>User ID</th>
+              <th>Số tiền</th>
+              <th>Ngân hàng</th>
+              <th>Tên TK</th>
+              <th>Số TK</th>
+              <th>Ngày tạo</th>
+              <th>Cập nhật</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="n : ${naptien}">
+              <td class="mono" th:text="${n.id}">1</td>
+              <td class="mono" th:text="${n.userId}">100</td>
+
+              <!-- Format tiền: 1,234,567.89 -->
+              <td class="amount nowrap"
+                  th:text="${#numbers.formatDecimal(n.amount, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+
+              <td>
+                <span class="badge" th:text="${n.bankName}">VCB</span>
+              </td>
+              <td th:text="${n.bankAccountName}">NGUYEN VAN A</td>
+
+              <!-- Ẩn bớt số tài khoản: chỉ hiện 4 số cuối -->
+              <td class="mono"
+                  th:text="${#strings.concat('**** ', #strings.substring(n.bankAccountNumber, #strings.length(n.bankAccountNumber)-4, #strings.length(n.bankAccountNumber)))}">
+                **** 1234
+              </td>
+
+              <!-- Format ngày giờ -->
+              <td class="nowrap"
+                  th:text="${#temporals.format(n.createdAt, 'dd/MM/yyyy HH:mm')}">01/10/2025 12:30</td>
+
+              <td class="nowrap">
+                <span th:if="${n.updatedAt != null}"
+                      th:text="${#temporals.format(n.updatedAt, 'dd/MM/yyyy HH:mm')}">02/10/2025 08:10</span>
+                <span th:if="${n.updatedAt == null}" class="badge new">Mới tạo</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty" th:if="${naptien == null or #lists.isEmpty(naptien)}">
+        Chưa có lịch sử nạp tiền.
+      </div>
+    </div>
+  </div>
+</body>
+</html>

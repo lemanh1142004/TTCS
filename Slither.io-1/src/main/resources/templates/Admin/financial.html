@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin · Financial</title>
+  <!-- CSRF (Spring Security) -->
+  <meta name="_csrf" th:content="${_csrf.token}"/>
+  <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+
+  <style>
+    :root{
+      --bg:#0b1020;--panel:#11182d;--muted:#93a5cd;--text:#e8efff;--b:#233153;--accent:#6da5ff;
+      --ok:#16a34a;--warn:#f59e0b;--danger:#ef4444;--radius:14px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:#0f1730;color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+    .wrap{max-width:1200px;margin:32px auto;padding:0 16px}
+
+    /* Header */
+    .header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .title{font-size:clamp(18px,3vw,28px);font-weight:800}
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+    .inp,.sel{background:#121a34;border:1px solid var(--b);color:var(--text);padding:10px 12px;border-radius:10px;outline:none}
+    .btn{border:1px solid var(--b);background:#172042;color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+    .btn:hover{background:#1b2750}
+    .btn.primary{background:linear-gradient(180deg,#6da5ff,#4b86f6);border:none;color:#08122a}
+
+    .grid{display:grid;grid-template-columns:1fr;gap:18px}
+
+    .card{border:1px solid var(--b);border-radius:var(--radius);overflow:hidden;background:#0e1631}
+    .card-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#121a34;border-bottom:1px solid var(--b)}
+    .card-hd h3{margin:0;font-size:18px}
+    .summary{color:var(--muted);font-size:14px}
+
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:separate;border-spacing:0}
+    thead th{position:sticky;top:0;background:#111a37;color:#bcd0ff;border-bottom:1px solid var(--b);text-align:left;padding:12px 14px;white-space:nowrap}
+    tbody td{border-bottom:1px solid var(--b);padding:12px 14px;vertical-align:middle}
+    tbody tr:nth-child(odd) td{background:rgba(255,255,255,.02)}
+    tbody tr:hover td{background:rgba(109,165,255,.06)}
+
+    .money{font-variant-numeric:tabular-nums;font-weight:700}
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;font-weight:700;border:1px solid transparent}
+    .s-ok{background:rgba(22,163,74,.12);color:#86efac;border-color:rgba(22,163,74,.35)}
+    .s-warn{background:rgba(245,158,11,.12);color:#fde68a;border-color:rgba(245,158,11,.35)}
+    .s-danger{background:rgba(239,68,68,.12);color:#fecaca;border-color:rgba(239,68,68,.35)}
+    .s-info{background:rgba(109,165,255,.12);color:#bfdbfe;border-color:rgba(109,165,255,.35)}
+
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+
+    @media (max-width:860px){
+      .header{align-items:stretch}
+      .title{margin-bottom:8px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="title">Quản lý tài chính</div>
+      <div class="filters">
+        <input class="inp" id="q" placeholder="Tìm theo User/Ngân hàng..." oninput="filterTables()"/>
+        <select class="sel" id="statusF" onchange="filterTables()">
+          <option value="">Tất cả trạng thái (Rút)</option>
+          <option value="pending">pending</option>
+          <option value="completed">completed</option>
+          <option value="rejected">rejected</option>
+        </select>
+        <button class="btn" onclick="resetFilters()">Xóa lọc</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- RÚT TIỀN -->
+      <section class="card">
+        <div class="card-hd">
+          <h3>Yêu cầu rút tiền</h3>
+          <div class="summary">
+            Tổng bản ghi: <strong th:text="${#lists.size(ruttien)}"></strong>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="withdrawTbl">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Số tiền</th>
+                <th>Ngân hàng</th>
+                <th>Chủ TK</th>
+                <th>Số TK</th>
+                <th>Trạng thái</th>
+                <th>Tạo</th>
+                <th>Cập nhật</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="r : ${ruttien}" data-type="withdraw">
+                <td th:text="${r.id}"></td>
+                <td th:text="${r.userId}"></td>
+                <td class="money" th:text="${#numbers.formatDecimal(r.amount, 0, 'POINT', 0, 'COMMA')} + ' ₫'"></td>
+                <td th:text="${r.bankName}"></td>
+                <td th:text="${r.bankAccountName}"></td>
+                <td th:text="${r.bank_number}"></td>
+                <td>
+                  <span class="badge" th:classappend="${r.status}=='completed'?' s-ok':(${r.status}=='pending'?' s-warn':(${r.status}=='rejected'?' s-danger':' s-info'))"
+                        th:text="${r.status}"></span>
+                </td>
+                <td th:text="${#temporals.format(r.createdAt,'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="${#temporals.format(r.updatedAt,'dd/MM/yyyy HH:mm')}"></td>
+                <td>
+                  <td>
+  <form th:action="@{'/admin/withdraw/approve/' + ${r.id}}" method="post" style="display:inline;">
+  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+  <input type="hidden" name="amount" th:value="${r.amount}" /> <!-- ✅ truyền thêm số tiền -->
+  <button class="btn">Duyệt</button>
+</form>
+  <form th:action="@{'/admin/withdraw/reject/' + ${r.id}}" method="post" style="display:inline;">
+  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+  <input type="hidden" name="amount" th:value="${r.amount}" /> <!-- ✅ truyền thêm số tiền -->
+  <input type="hidden" name="user" th:value="${r.userId}">
+  <button class="btn">Từ chối</button>
+</form>
+</td>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>           
+
+      <!-- NẠP TIỀN -->
+      <section class="card">
+        <div class="card-hd">
+          <h3>Yêu cầu nạp tiền</h3>
+          <div class="summary">
+            Tổng bản ghi: <strong th:text="${#lists.size(naptien)}"></strong>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="depositTbl">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Số tiền</th>
+                <th>Ngân hàng</th>
+                <th>Chủ TK</th>
+                <th>Số TK</th>
+                <th>Tạo</th>
+                <th>Cập nhật</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="n : ${naptien}" data-type="deposit">
+                <td th:text="${n.id}"></td>
+                <td th:text="${n.userId}"></td>
+                <td class="money" th:text="${#numbers.formatDecimal(n.amount, 0, 'POINT', 0, 'COMMA')} + ' ₫'"></td>
+                <td th:text="${n.bankName}"></td>
+                <td th:text="${n.bankAccountName}"></td>
+                <td th:text="${n.bankAccountNumber}"></td>
+                <td th:text="${#temporals.format(n.createdAt,'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="${#temporals.format(n.updatedAt,'dd/MM/yyyy HH:mm')}"></td>
+                <td>
+             
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+ 
+</body>
+</html>

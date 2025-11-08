@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>title</title>
+</head>
+<body>
+
+<h3>Xem hợp đồng</h3>
+
+<object
+  th:data="@{/admin/contract/file/{id}(id=${contract.id})}"
+  type="application/pdf"
+  width="100%"
+  style="height: 70vh; border: none;"
+>
+  <a th:href="@{/admin/contract/file/{id}(id=${contract.id})}" target="_blank">Mở file PDF</a>
+</object></body>
+</html>

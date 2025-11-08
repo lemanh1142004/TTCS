@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Danh sách hợp đồng</title>
+
+  <style>
+    :root{
+      --bg:#0f172a;           /* slate-900 */
+      --card:#111827;         /* gray-900 */
+      --text:#e5e7eb;         /* gray-200 */
+      --muted:#9ca3af;        /* gray-400 */
+      --accent:#3b82f6;       /* blue-500 */
+      --row:#0b1227;          /* custom dark */
+      --border:#1f2937;       /* gray-800 */
+      --success:#16a34a;      /* green-600 */
+      --warning:#f59e0b;      /* amber-500 */
+      --other:#6b7280;        /* gray-500 */
+    }
+
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,Segoe UI,Roboto,Helvetica,Arial}
+    .wrap{max-width:1100px;margin:32px auto;padding:0 16px}
+    h1{font-size:22px;margin:0 0 16px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .table-wrap{overflow:auto;border-radius:16px}
+
+    table{width:100%;border-collapse:separate;border-spacing:0;min-width:960px}
+    thead th{
+      text-align:left;
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0));
+      color:var(--muted);
+      font-weight:600;
+      letter-spacing:.02em;
+      position:sticky;top:0;z-index:1
+    }
+    th,td{padding:12px 14px;border-bottom:1px solid var(--border)}
+    tbody tr:hover{background:rgba(59,130,246,.08)}
+    tbody tr:nth-child(odd){background:var(--row)}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .muted{color:var(--muted)}
+    .badge{
+      display:inline-block;padding:4px 10px;border-radius:999px;
+      font-size:12px;font-weight:600;border:1px solid transparent
+    }
+    .badge--active{background:rgba(22,163,74,.18);border-color:rgba(22,163,74,.35);color:#86efac}
+    .badge--pending{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.35);color:#fde68a}
+    .badge--other{background:rgba(107,114,128,.15);border-color:rgba(107,114,128,.4);color:#e5e7eb}
+
+    .actions a{
+      text-decoration:none;background:var(--accent);color:white;
+      padding:8px 12px;border-radius:10px;font-weight:600;
+      transition:transform .04s ease, filter .2s ease
+    }
+    .actions a:hover{filter:brightness(1.05)}
+    .actions a:active{transform:translateY(1px)}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Danh sách hợp đồng</h1>
+
+  <div class="card table-wrap">
+    <table>
+      <thead>
+      <tr>
+        <th>ID</th>
+        <th>KOL ID</th>
+        <th>Brand ID</th>
+        <th>Ngày tạo</th>
+        <th>Ngày cập nhật</th>
+        <th>Trạng thái</th>
+        <th>Campaign ID</th>
+        <th>Tên chiến dịch</th>
+        <th class="mono">Total</th>
+        <th>Tệp</th>
+        <th class="actions">Hành động</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <!-- contract: List<Contract> được set từ controller -->
+      <tr th:each="c : ${contract}">
+        <td class="mono" th:text="${c.id}">10</td>
+        <td class="mono" th:text="${c.kolUserId}">5</td>
+        <td class="mono" th:text="${c.brandUserId}">7</td>
+
+        <!-- Định dạng LocalDateTime: cần Java8TimeDialect để dùng #temporals -->
+        <td th:text="${#temporals.format(c.createdAt, 'yyyy-MM-dd HH:mm:ss')}"
+            class="muted">2025-10-15 12:59:55</td>
+        <td th:text="${#temporals.format(c.updatedAt, 'yyyy-MM-dd HH:mm:ss')}"
+            class="muted">2025-10-22 01:34:13</td>
+
+        <!-- Badge trạng thái -->
+        <td>
+          <span th:class="'badge ' + (c.statusContract == 'ACTIVE' ? 'badge--active' : (c.statusContract == 'Pending' ? 'badge--pending' : 'badge--other'))"
+                th:text="${c.statusContract ?: '—'}">ACTIVE</span>
+        </td>
+
+        <td class="mono" th:text="${c.campaign_id}">5</td>
+        <td th:text="${c.campaign_name ?: '—'}">Black Friday 2025</td>
+
+        <!-- Định dạng số có dấu phẩy -->
+<td class="mono"
+    th:text="${c.total == null ? '—' : #numbers.formatDecimal(c.total, 0, 'COMMA', 0, 'POINT')}">
+</td>
+        <!-- Link tải file1 nếu có endpoint -->
+        <td>
+          <a th:if="${c.file1 != null}"
+             th:href="@{/admin/contract/file/{id}(id=${c.id})}">Tải file</a>
+          <span th:unless="${c.file1 != null}" class="muted">Không có</span>
+        </td>
+
+        <td class="actions">
+          <a th:href="@{/admin/contractReview/{id}(id=${c.id})}">Xem</a>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

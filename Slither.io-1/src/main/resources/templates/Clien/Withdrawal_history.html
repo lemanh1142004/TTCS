@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lịch sử rút tiền</title>
+  <style>
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;background:#f6f7fb;margin:0}
+    .page{max-width:1100px;margin:40px auto;padding:0 16px}
+    h1{margin:0 0 18px;font-size:24px;color:#111;text-align:center}
+    .card{background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(18,38,63,.06);padding:18px}
+    .toolbar{display:flex;justify-content:center;gap:12px;margin-bottom:12px;color:#666}
+    .table{width:100%;border-collapse:separate;border-spacing:0}
+    .table thead th{text-align:left;font-size:13px;font-weight:700;color:#6c757d;padding:12px 14px;background:#fafbfc;border-bottom:1px solid #edf0f4}
+    .table tbody td{padding:12px 14px;border-bottom:1px solid #f1f3f6;font-size:14px;color:#222;vertical-align:top}
+    .amount{font-weight:700;color:#1363df}
+    .bank{color:#333}
+    .muted{color:#6b7280;font-size:13px}
+    .badge{padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;display:inline-block}
+    .pending{background:#fff7e6;color:#b7791f}
+    .processing{background:#e8f0ff;color:#1e40af}
+    .completed{background:#e6f7ee;color:#0f7b3a}
+    .rejected,.cancelled{background:#fde8e8;color:#b91c1c}
+    .empty{padding:24px;text-align:center;color:#6b7280}
+    /* responsive */
+    @media (max-width: 720px){
+      .table thead{display:none}
+      .table, .table tbody, .table tr, .table td{display:block;width:100%}
+      .table tr{margin-bottom:12px;background:#fff;border-radius:10px;box-shadow:0 3px 10px rgba(18,38,63,.05)}
+      .table tbody td{border-bottom:0;padding:10px 14px}
+      .table tbody td::before{content:attr(data-th) " ";display:block;font-size:12px;color:#6c757d;margin-bottom:4px}
+      .toolbar{flex-direction:column;align-items:center}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>Lịch sử rút tiền</h1>
+
+    <div class="card">
+      <div class="toolbar">
+        <span class="muted">Tổng đơn: <strong th:text="${#lists.size(ruttien)}">0</strong></span>
+      </div>
+
+      <!-- Bảng lịch sử -->
+      <table class="table" th:if="${ruttien != null and !#lists.isEmpty(ruttien)}">
+        <thead>
+          <tr>
+            <th>Người rút (userId)</th>
+            <th>Số tiền</th>
+            <th>Ngân hàng</th>
+            <th>Chủ tài khoản</th>
+            <th>Trạng thái</th>
+            <th>Tạo lúc</th>
+            <th>Cập nhật</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="r : ${ruttien}">
+
+            <td data-th="Người rút" th:text="${r.userId}">7</td>
+
+            <!-- Định dạng tiền VND: nhóm bằng dấu . , không hiển thị phần thập phân -->
+            <td data-th="Số tiền" class="amount"
+                th:text="${#numbers.formatDecimal(r.amount,0,'POINT',0,'COMMA')}">250.000</td>
+
+            <td data-th="Ngân hàng" class="bank" th:text="${r.bankName}">Vietcombank</td>
+
+            <td data-th="Chủ tài khoản" th:text="${r.bankAccountName}">Nguyễn Văn A</td>
+
+            <td data-th="Trạng thái">
+              <span class="badge"
+                    th:text="${r.status}"
+                    th:classappend="${r.status} == 'pending' ? ' pending' :
+                                    (${r.status} == 'processing' ? ' processing' :
+                                    (${r.status} == 'completed' ? ' completed' : ' rejected'))">
+                pending
+              </span>
+            </td>
+
+            <!-- Định dạng thời gian -->
+            <td data-th="Tạo lúc" class="muted"
+                th:text="${#temporals.format(r.createdAt, 'yyyy-MM-dd HH:mm')}">
+              2025-10-19 10:30
+            </td>
+
+            <td data-th="Cập nhật" class="muted"
+                th:text="${r.updatedAt != null ? #temporals.format(r.updatedAt, 'yyyy-MM-dd HH:mm') : '—'}">
+              —
+            </td>
+          </tr>
+        </tbody>
+      </table>
+<a href="javascript:history.back()" class="back-link">← Quay lại trang trước</a>
+      <div class="empty" th:if="${ruttien == null or #lists.isEmpty(ruttien)}">
+        Chưa có yêu cầu rút tiền nào.
+      </div>
+    </div>
+  </div>
+</body>
+</html>

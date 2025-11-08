@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quản lý Hợp đồng</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #11182d;
+      --muted: #8ba3d0;
+      --text: #e8efff;
+      --table-border: #233153;
+      --accent: #6da5ff;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box }
+    html, body { height: 100% }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: radial-gradient(90rem 55rem at 10% -10%, #1a2650 0%, #0b1020 38%),
+                  radial-gradient(60rem 40rem at 90% -20%, #1b2a58 0%, #0b1020 45%);
+    }
+    .wrap {
+      max-width: 1200px; margin: 48px auto; padding: 0 20px;
+    }
+    .header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 18px;
+    }
+    .title {
+      font-size: clamp(20px, 3vw, 28px); font-weight: 700; letter-spacing: .2px;
+    }
+    .toolbar { display:flex; gap: 8px; flex-wrap: wrap }
+    .btn {
+      appearance: none; border: 1px solid transparent; background: #1b2650; color: var(--text);
+      padding: 10px 14px; border-radius: 12px; cursor: pointer; transition: .2s ease; font-weight: 600;
+    }
+    .btn:hover { transform: translateY(-1px); background: #223064 }
+    .btn-outline { background: transparent; border-color: #2a3a6f }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+      border: 1px solid #203052; border-radius: var(--radius); box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .table-wrap { overflow: auto; border-top-left-radius: var(--radius); border-top-right-radius: var(--radius) }
+    table { width: 100%; border-collapse: separate; border-spacing: 0 }
+    thead th {
+      position: sticky; top: 0; z-index: 1;
+      background: #131b33; color: #b9c7e8; font-weight: 700; text-align: left;
+      padding: 14px 16px; border-bottom: 1px solid var(--table-border);
+      white-space: nowrap;
+    }
+    tbody td { padding: 14px 16px; border-bottom: 1px solid var(--table-border); vertical-align: middle }
+    tbody tr:nth-child(odd) td { background: rgba(255,255,255,.01) }
+    tbody tr:hover td { background: rgba(109,165,255,.06) }
+
+    .id-badge {
+      display: inline-flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .3px;
+      color: #cfe0ff; background: #1b2650; border: 1px solid #25407c; padding: 6px 10px; border-radius: 999px;
+    }
+    .money {
+      font-variant-numeric: tabular-nums; font-weight: 700;
+    }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px;
+      font-weight: 700; letter-spacing: .2px; border: 1px solid transparent;
+    }
+    .s-success { background: rgba(22,163,74,.12); color: #86efac; border-color: rgba(22,163,74,.35) }
+    .s-warning { background: rgba(245,158,11,.12); color: #fde68a; border-color: rgba(245,158,11,.35) }
+    .s-danger  { background: rgba(239,68,68,.12); color: #fecaca; border-color: rgba(239,68,68,.35) }
+    .s-info    { background: rgba(109,165,255,.12); color: #bfdbfe; border-color: rgba(109,165,255,.35) }
+
+    .action {
+      display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .btn-pay { background: linear-gradient(180deg, #6da5ff, #4b86f6); color: #08122a; border: none }
+    .btn-pay:hover { filter: brightness(1.05) }
+    .btn-view { background: #172042; border-color: #2a3a6f }
+
+    /* Footer */
+    .foot { display:flex; justify-content: space-between; align-items: center; padding: 12px 16px; color: var(--muted); font-size: 14px; }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+      thead th:nth-child(7) { position: static } /* prevent sticky overlap on small */
+      .hide-sm { display: none }
+    }
+    @media (max-width: 680px) {
+      .toolbar { width:100% }
+      .btn { flex: 1 1 auto }
+      td:nth-child(1), th:nth-child(1) { position: sticky; left: 0; background: #0f1730; box-shadow: 10px 0 20px rgba(0,0,0,.2) }
+    }
+
+    /* Dialog (PDF preview) */
+    dialog { border: 1px solid #2a3a6f; border-radius: 16px; background: #0f1730; color: var(--text); box-shadow: var(--shadow); width: min(1200px, 92vw); max-height: 88vh; }
+    dialog::backdrop { background: rgba(3,6,19,.6) }
+    .dialog-head { display:flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #223055 }
+    .dialog-body { padding: 0; }
+    .close-x { background: transparent; color: #cbd5e1; border: 1px solid #334;
+      padding: 6px 10px; border-radius: 10px; cursor: pointer }
+    .close-x:hover { background: #172042 }
+    .pdf-obj { width: 100%; height: 72vh; border: none }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="title">Quản lý Hợp đồng KOL</div>
+      <div class="toolbar">
+      
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Tên Campaign</th>
+              <th class="hide-sm">ID KOL</th>
+              <th class="hide-sm">ID Brand</th>
+              <th>Trạng thái</th>
+              <th>Ứng tuyển</th>
+              <th>Hợp đồng</th>
+              <th>Tổng tiền</th>
+              <th>Hành động</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="c : ${contract}">
+              <td><span class="id-badge" th:text="${c.id}"></span></td>
+              <td th:text="${c.campaign_name}"></td>
+              <td class="hide-sm" th:text="${c.kolUserId}"></td>
+              <td class="hide-sm" th:text="${c.brandUserId}"></td>
+
+              <td>
+                <span class="status-badge"
+                      th:classappend="${c.StatusContract}=='DONE' ? ' s-success' : (${c.StatusContract}=='PENDING' ? ' s-warning' : (${c.StatusContract}=='CANCELLED' ? ' s-danger' : ' s-info'))"
+                      th:text="${c.StatusContract}"></span>
+              </td>
+
+              <td th:text="${#temporals.format(c.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+
+              <td>
+                <div class="action">
+                  <button class="btn btn-view" type="button"
+                          th:attr="data-pdf=@{/brand/contract/file/{id}(id=${c.id})}"
+                          onclick="openPdf(this)">Xem hợp đồng</button>
+                  <a class="btn btn-outline" target="_blank"
+                     th:href="@{/brand/contract/file/{id}(id=${c.id})}">Tải PDF</a>
+                </div>
+              </td>
+
+              <td class="money" th:text="${#numbers.formatDecimal(c.total, 0, 'POINT', 0, 'COMMA')} + ' ₫'"></td>
+
+              <td>
+                <form th:action="@{/brand/hoanthanh}" method="post" class="action">
+                  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                  <input type="hidden" name="id" th:value="${c.id}" />
+                  <input type="hidden" name="total" th:value="${c.total}" />
+                  <input type="hidden" name="id_user" th:value="${c.kolUserId}" />
+                  
+                  <button type="submit" class="btn btn-pay">Hoàn thành hợp đồng</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="foot">
+        <div>Hiển thị <strong th:text="${#lists.size(contract)}"></strong> hợp đồng</div>
+        <div>Mẹo: Nhấn vào tiêu đề cột để sắp xếp (JS mẫu phía dưới)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialog xem PDF -->
+  <dialog id="pdfDialog">
+    <div class="dialog-head">
+      <div><strong>Hợp đồng PDF</strong></div>
+      <button class="close-x" onclick="closePdf()">Đóng</button>
+    </div>
+    <div class="dialog-body">
+      <object id="pdfObj" class="pdf-obj" data="" type="application/pdf">
+        <p>Trình duyệt không hỗ trợ nhúng PDF. <a id="pdfLink" href="#" target="_blank">Mở trong tab mới</a></p>
+      </object>
+    </div>
+  </dialog>
+
+  <script>
+    // Mở/đóng PDF trong <dialog>
+    function openPdf(btn){
+      const url = btn.getAttribute('data-pdf');
+      const dlg = document.getElementById('pdfDialog');
+      const obj = document.getElementById('pdfObj');
+      const link = document.getElementById('pdfLink');
+      obj.setAttribute('data', url);
+      link.setAttribute('href', url);
+      if (typeof dlg.showModal === 'function') { dlg.showModal(); } else { window.open(url, '_blank'); }
+    }
+    function closePdf(){ document.getElementById('pdfDialog').close(); }
+
+ 
+
+   
+    
+  </script>
+</body>
+</html>

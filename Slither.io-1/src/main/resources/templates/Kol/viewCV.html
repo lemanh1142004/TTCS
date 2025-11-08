@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <title>Hồ sơ KOL</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#0f172a; --card:#111827; --muted:#94a3b8; --text:#e5e7eb; --accent:#3b82f6; --chip:#1f2937;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:Inter,system-ui,Arial,sans-serif; background:linear-gradient(180deg,#0b1220,#0f172a);}
+    .container{max-width:980px;margin:40px auto;padding:20px}
+    .header{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+    .avatar{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#3b82f6,#22d3ee)}
+    h1{color:var(--text);margin:0;font-size:28px}
+    .sub{color:var(--muted);margin-top:4px}
+    .card{background:rgba(17,24,39,.7); backdrop-filter: blur(6px); border:1px solid #1f2937;
+          border-radius:20px;padding:22px;margin-top:20px; box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    @media (max-width:760px){ .grid{grid-template-columns:1fr} }
+    .label{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+    .value{color:var(--text);font-size:16px;line-height:1.6}
+    .value a{color:var(--accent);text-decoration:none}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{background:var(--chip);color:#cbd5e1;border:1px solid #334155;padding:6px 10px;border-radius:999px;font-size:12px}
+    .section-title{color:#f8fafc;font-size:18px;margin:8px 0 10px}
+    .muted{color:var(--muted)}
+    .meta{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px}
+    .divider{height:1px;background:#1f2937;margin:16px 0}
+    .actions{display:flex;gap:12px;margin-top:18px}
+    .btn{padding:10px 14px;border-radius:12px;border:1px solid #334155;background:#0b1220;color:#e5e7eb;text-decoration:none}
+    .btn.primary{background:linear-gradient(135deg,#2563eb,#06b6d4); border-color:#1f3c87}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  </style>
+</head>
+<body>
+  <div class="container" th:with="cv=${cv}">
+    <div class="header">
+      <div class="avatar"></div>
+      <div>
+        <h1 th:text="${cv.fullname} ?: 'Chưa có tên'">Họ tên</h1>
+        <div class="sub">
+          ID hồ sơ: <span class="mono" th:text="${cv.id}">—</span>
+          • User ID: <span class="mono" th:text="${cv.user != null ? cv.user.id : '—'}">—</span>
+        </div>
+      </div>
+    </div>
+	<a class="list-group-item list-group-item-action"
+						th:href="@{/history_withdraw}"><i class="bi bi-gear me-2"></i>Lịch sử rút tiền</a>
+							<a class="list-group-item list-group-item-action"
+						th:href="@{/history_naptien}"><i class="bi bi-gear me-2"></i>Lịch sử Nạp tiền</a>
+    <!-- Thông tin cơ bản -->
+    <div class="card">
+      <div class="section-title">Thông tin cá nhân</div>
+      <div class="grid">
+        <div>
+          <div class="label">Họ và tên</div>
+          <div class="value" th:text="${cv.fullname} ?: '-'">-</div>
+        </div>
+        <div>
+          <div class="label">Ngày sinh</div>
+          <div class="value" th:text="${cv.dob != null ? #temporals.format(cv.dob, 'dd/MM/yyyy') : '-'}">-</div>
+        </div>
+        <div>
+          <div class="label">Số điện thoại</div>
+          <div class="value" th:text="${cv.phone} ?: '-'">-</div>
+        </div>
+        <div>
+          <div class="label">Mạng xã hội chính</div>
+          <div class="value">
+            <a th:if="${cv.mainSocial != null}" th:href="${cv.mainSocial}" th:text="${cv.mainSocial}">link</a>
+            <span th:if="${cv.mainSocial == null}">-</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="grid">
+        <div>
+          <div class="label">Giới thiệu</div>
+          <div class="value" th:text="${cv.about} ?: '—'">—</div>
+        </div>
+        <div>
+          <div class="label">Kỹ năng</div>
+          <div class="chips" th:if="${cv.skills}">
+            <!-- tách kỹ năng theo dấu phẩy -->
+            <span class="chip" th:each="s : ${#strings.arraySplit(cv.skills, ',')}"
+                  th:text="${#strings.trim(s)}">kỹ năng</span>
+          </div>
+          <div class="muted" th:if="${cv.skills == null}">Chưa cập nhật</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kinh nghiệm & Thành tích -->
+    <div class="card">
+      <div class="grid">
+        <div>
+          <div class="section-title">Kinh nghiệm hợp tác</div>
+          <div class="value" th:text="${cv.experience} ?: '—'">—</div>
+        </div>
+        <div>
+          <div class="section-title">Thành tích & Giải thưởng</div>
+          <div class="value" th:text="${cv.awards} ?: '—'">—</div>
+        </div>
+      </div>
+      <div class="meta">
+        <div>Created: <span th:text="${#temporals.format(cv.createdAt, 'dd/MM/yyyy HH:mm')}">—</span></div>
+        <div>Updated: <span th:text="${#temporals.format(cv.updatedAt, 'dd/MM/yyyy HH:mm')}">—</span></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a class="btn" th:href="@{/kol/home}">← Quay lại</a>
+    </div>
+  </div>
+</body>
+</html>

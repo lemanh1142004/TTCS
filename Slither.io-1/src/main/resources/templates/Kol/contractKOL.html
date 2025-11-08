@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hợp đồng KOL</title>
+  <!-- CSRF (Spring Security) -->
+  <meta name="_csrf" th:content="${_csrf.token}"/>
+  <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+  <style>
+    /* —— Tối giản, chỉnh sửa vừa phải —— */
+    :root{--b:#203052;--bg:#0b1020;--text:#e8efff;--ok:#16a34a}
+    body{margin:0;background:#0f1730;color:var(--text);font-family:system-ui,Segoe UI,Roboto,Arial}
+    .wrap{max-width:980px;margin:24px auto;padding:0 12px}
+    .top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+    .back{padding:8px 12px;border:1px solid #2a3a6f;border-radius:10px;text-decoration:none;color:var(--text)}
+    .back:hover{background:#172042}
+    .card{border:1px solid var(--b);border-radius:12px;overflow:hidden}
+    .card-hd{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#121a34}
+    .badge{padding:4px 10px;border-radius:999px;border:1px solid rgba(22,163,74,.35);color:#86efac;background:rgba(22,163,74,.12);font-weight:600}
+    .pdf{width:100%;height:70vh;border:none}
+    .foot{display:flex;gap:8px;justify-content:flex-end;padding:10px 12px;background:#0f1730;border-top:1px solid var(--b)}
+    .btn{padding:8px 12px;border-radius:10px;border:1px solid #2a3a6f;background:#172042;color:var(--text);cursor:pointer}
+    .btn.primary{background:#28407a}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a href="#" class="back" onclick="goBack(event)">← Quay lại</a>
+      <h2 style="margin-left:auto;font-size:18px">Chi tiết hợp đồng</h2>
+    </div>
+
+    <div class="card" th:each="c : ${contract}">
+      <div class="card-hd">
+        <h3 style="margin:0" th:text="'Hợp đồng #'+${c.id}"></h3>
+        <span class="badge" th:if="${c.statusContract}=='ACTIVE'">Đã xác nhận</span>
+      </div>
+
+      <object class="pdf" th:data="@{/kol/contract/file/{id}(id=${c.id})}" type="application/pdf">
+        <p>Trình duyệt không hỗ trợ nhúng PDF. <a th:href="@{/kol/contract/file/{id}(id=${c.id})}" target="_blank">Mở PDF</a></p>
+      </object>
+
+      <div class="foot">
+        <a class="btn" target="_blank" th:href="@{/kol/contract/file/{id}(id=${c.id})}">Tải PDF</a>
+
+        <button class="btn primary" type="button"
+                th:unless="${c.statusContract}=='ACTIVE'"
+                th:attr="data-id=${c.id}"
+                onclick="confirmContract(this)">Xác nhận</button>
+
+        <button class="btn" type="button"
+                th:if="${c.statusContract}=='ACTIVE'"
+                th:attr="data-id=${c.id}"
+                onclick="completeContract(this)">Hoàn thành</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function goBack(e){ e && e.preventDefault(); if(document.referrer) history.back(); else location.href='/brand/home'; }
+    function getCsrf(){ const t=document.querySelector('meta[name="_csrf"]').content; const h=document.querySelector('meta[name="_csrf_header"]').content; return {token:t, header:h}; }
+
+    function confirmContract(btn){
+      const id = btn.getAttribute('data-id');
+      if(!confirm(`Xác nhận hợp đồng #${id}?`)) return;
+      const {token, header} = getCsrf();
+      fetch(`/kol/contract/confirm/${id}`,{method:'POST',headers:{'Content-Type':'application/json',[header]:token},body:'{}'})
+        .then(r=>r.ok?r.text():Promise.reject(r))
+        .then(()=>{ alert('Đã xác nhận!'); location.reload(); })
+        .catch(async err=>{ let m='Lỗi xác nhận'; try{m=await err.text()}catch{} alert(m); });
+    }
+
+    function completeContract(btn){
+      const id = btn.getAttribute('data-id');
+      if(!confirm(`Hoàn thành hợp đồng #${id}?`)) return;
+      const {token, header} = getCsrf();
+      fetch(`/kol/contract/complete/${id}`,{method:'POST',headers:{'Content-Type':'application/json',[header]:token},body:'{}'})
+        .then(r=>r.ok?r.text():Promise.reject(r))
+        .then(()=>{ alert('Đã hoàn thành!'); location.reload(); })
+        .catch(async err=>{ let m='Lỗi hoàn thành'; try{m=await err.text()}catch{} alert(m); });
+    }
+  </script>
+</body>
+</html>

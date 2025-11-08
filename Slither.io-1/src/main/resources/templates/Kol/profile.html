@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', -apple-system, system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #6366f1 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background elements */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(255,255,255,0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .profile-container {
+        margin-top:250px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px) saturate(1.2);
+            border-radius: 24px;
+            box-shadow: 
+                0 32px 64px rgba(0, 0, 0, 0.2),
+                0 16px 32px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            padding: 32px 28px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            transform: translateY(0);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .profile-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+        }
+
+        .profile-container:hover {
+            transform: translateY(-8px);
+            box-shadow: 
+                0 40px 80px rgba(0, 0, 0, 0.25),
+                0 20px 40px rgba(0, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        }
+
+        .profile-header {
+            margin-bottom: 28px;
+            position: relative;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #6366f1 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 40px;
+            color: white;
+            font-weight: 700;
+            position: relative;
+            box-shadow: 
+                0 16px 32px rgba(102, 126, 234, 0.4),
+                0 8px 16px rgba(118, 75, 162, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .profile-avatar::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2, #6366f1, #667eea);
+            z-index: -1;
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            to { transform: rotate(360deg); }
+        }
+
+        .profile-avatar:hover {
+            transform: scale(1.05);
+            box-shadow: 
+                0 20px 40px rgba(102, 126, 234, 0.5),
+                0 12px 24px rgba(118, 75, 162, 0.4);
+        }
+
+        .display-name {
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .role-badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .role-badge:hover::before {
+            left: 100%;
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            background: rgba(102, 126, 234, 0.08);
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .info-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.12), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .info-item:hover::before {
+            left: 100%;
+        }
+
+        .info-item:hover {
+            background: rgba(102, 126, 234, 0.12);
+            transform: translateX(6px);
+            border-color: rgba(102, 126, 234, 0.4);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2);
+        }
+
+        .info-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-right: 16px;
+            font-size: 18px;
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .info-item:hover .info-icon {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
+        }
+
+        .info-content {
+            flex: 1;
+            text-align: left;
+        }
+
+        .info-label {
+            font-size: 11px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: #374151;
+            font-weight: 600;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .creator-section {
+            border-top: 2px solid rgba(102, 126, 234, 0.2);
+            margin-top: 20px;
+            padding-top: 20px;
+        }
+
+        .creator-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 16px;
+            text-align: center;
+            position: relative;
+        }
+
+        .creator-title::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 32px;
+            height: 2px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 1px;
+        }
+
+        /* Creator specific icons */
+        .creator-icon-user { background: linear-gradient(135deg, #10b981, #059669); }
+        .creator-icon-platform { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .creator-icon-link { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+        .creator-icon-followers { background: linear-gradient(135deg, #f59e0b, #d97706); }
+
+        .btn-return {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-return::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn-return:hover::before {
+            left: 100%;
+        }
+
+        .btn-return:hover {
+            background: linear-gradient(135deg, #5b5ff1 0%, #7c3aed 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-return:active {
+            transform: translateY(0);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 640px) {
+            body {
+                padding: 12px;
+            }
+            
+            .profile-container {
+                padding: 24px 20px;
+                max-width: 360px;
+            }
+            
+            .profile-avatar {
+                width: 80px;
+                height: 80px;
+                font-size: 32px;
+                margin-bottom: 16px;
+            }
+            
+            .display-name {
+                font-size: 22px;
+            }
+            
+            .info-item {
+                padding: 14px 16px;
+            }
+            
+            .info-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 16px;
+                margin-right: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .profile-container {
+                padding: 20px 16px;
+                max-width: 320px;
+            }
+            
+            .profile-avatar {
+                width: 70px;
+                height: 70px;
+                font-size: 28px;
+            }
+            
+            .display-name {
+                font-size: 20px;
+            }
+            
+            .info-item {
+                padding: 12px 14px;
+            }
+            
+            .info-icon {
+                width: 34px;
+                height: 34px;
+                font-size: 14px;
+            }
+        }
+
+        /* Smooth entrance animation */
+        .profile-container {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .info-item {
+            animation: slideIn 0.5s ease-out forwards;
+            opacity: 0;
+        }
+
+        .info-item:nth-child(1) { animation-delay: 0.1s; }
+        .info-item:nth-child(2) { animation-delay: 0.2s; }
+        .info-item:nth-child(3) { animation-delay: 0.3s; }
+        .info-item:nth-child(4) { animation-delay: 0.4s; }
+        .info-item:nth-child(5) { animation-delay: 0.5s; }
+        .info-item:nth-child(6) { animation-delay: 0.6s; }
+        .info-item:nth-child(7) { animation-delay: 0.7s; }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-container">
+        <div class="profile-header">
+            <div class="profile-avatar" th:text="${user.Profile.displayName != null ? user.Profile.displayName.substring(0,1).toUpperCase() : 'U'}">M</div>
+            <div class="display-name" th:text="${user.Profile.displayName}">Manh Nguyen</div>
+            <span class="role-badge" th:text="${user.role}">KOL</span>
+        </div>
+
+        <div class="profile-info">
+            <div class="info-item">
+                <div class="info-icon">📧</div>
+                <div class="info-content">
+                    <div class="info-label">Email Address</div>
+                    <div class="info-value" th:text="${user.email}">hieune@gmail.com</div>
+                </div>
+            </div>
+
+            <div class="info-item" th:if="${user.Profile.city}">
+                <div class="info-icon">📍</div>
+                <div class="info-content">
+                    <div class="info-label">Location</div>
+                    <div class="info-value" th:text="${user.Profile.city}">Hanoi, Vietnam</div>
+                </div>
+            </div>
+
+            <div class="info-item" th:if="${user.Profile.bio}">
+                <div class="info-icon">📝</div>
+                <div class="info-content">
+                    <div class="info-label">Bio</div>
+                    <div class="info-value" th:text="${user.Profile.bio}">1 người hướng nội</div>
+                </div>
+            </div>
+            
+            <!-- Creator Section -->
+            <div th:each="c : ${creator}" class="creator-section">
+                <div class="creator-title">Creator Information</div>
+                
+                <div class="info-item">
+                    <div class="info-icon creator-icon-user">👤</div>
+                    <div class="info-content">
+                        <div class="info-label">Tên tài khoản</div>
+                        <div class="info-value" th:text="${c.handle}">Manh</div>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon creator-icon-platform">🌐</div>
+                    <div class="info-content">
+                        <div class="info-label">Nền tảng MXH</div>
+                        <div class="info-value" th:text="${c.platform}">TikTok</div>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon creator-icon-link">🔗</div>
+                    <div class="info-content">
+                        <div class="info-label">Profile Link</div>
+                        <div class="info-value" th:text="${c.profileUrl}">http://localhost:8081/kol/profile/12</div>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon creator-icon-followers">👥</div>
+                    <div class="info-content">
+                        <div class="info-label">Số người theo dõi</div>
+                        <div class="info-value" th:text="${c.followers}">2,000,000</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <button type="button" class="btn-return" onclick="history.back()">
+            ← Return
+        </button>
+    </div>
+</body>
+</html>

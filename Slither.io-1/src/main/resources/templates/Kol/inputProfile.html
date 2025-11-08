@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile Form</title>
+<style>
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+	background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+	min-height: 100vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+}
+
+.form-container {
+	background: rgba(255, 255, 255, 0.95);
+	backdrop-filter: blur(20px);
+	border-radius: 24px;
+	box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+	padding: 40px;
+	max-width: 500px;
+	width: 100%;
+	position: relative;
+	overflow: hidden;
+}
+
+.form-container::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 4px;
+	background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899);
+}
+
+.form-header {
+	text-align: center;
+	margin-bottom: 30px;
+}
+
+.form-title {
+	font-size: 28px;
+	font-weight: 700;
+	background: linear-gradient(135deg, #6366f1, #8b5cf6);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+	margin-bottom: 8px;
+}
+
+.form-subtitle {
+	color: #6b7280;
+	font-size: 14px;
+}
+
+.form-group {
+	margin-bottom: 24px;
+	position: relative;
+}
+
+.form-label {
+	display: block;
+	margin-bottom: 8px;
+	font-weight: 500;
+	color: #374151;
+	font-size: 14px;
+}
+
+.form-input {
+	width: 100%;
+	padding: 16px 20px;
+	border: 2px solid #e5e7eb;
+	border-radius: 12px;
+	font-size: 16px;
+	background: #ffffff;
+	transition: all 0.3s ease;
+	outline: none;
+}
+
+.form-input:focus {
+	border-color: #6366f1;
+	box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+	transform: translateY(-2px);
+}
+
+.form-input::placeholder {
+	color: #9ca3af;
+}
+
+.input-icon {
+	position: absolute;
+	right: 16px;
+	top: 50%;
+	transform: translateY(-50%);
+	font-size: 20px;
+	color: #9ca3af;
+	transition: color 0.3s ease;
+}
+
+.form-group:focus-within .input-icon {
+	color: #6366f1;
+}
+
+.submit-btn {
+	width: 100%;
+	padding: 16px;
+	background: linear-gradient(135deg, #6366f1, #8b5cf6);
+	color: white;
+	border: none;
+	border-radius: 12px;
+	font-size: 16px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	position: relative;
+	overflow: hidden;
+}
+
+.submit-btn:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+}
+
+.submit-btn:active {
+	transform: translateY(0);
+}
+
+.submit-btn::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: -100%;
+	width: 100%;
+	height: 100%;
+	background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2),
+		transparent);
+	transition: left 0.5s;
+}
+
+.submit-btn:hover::before {
+	left: 100%;
+}
+
+.form-footer {
+	text-align: center;
+	margin-top: 20px;
+	font-size: 12px;
+	color: #9ca3af;
+}
+
+/* Floating label effect */
+.floating-label {
+	position: relative;
+	margin-bottom: 24px;
+}
+
+.floating-input {
+	width: 100%;
+	padding: 20px 16px 8px 16px;
+	border: 2px solid #e5e7eb;
+	border-radius: 12px;
+	font-size: 16px;
+	background: #ffffff;
+	transition: all 0.3s ease;
+	outline: none;
+}
+
+.floating-input:focus {
+	border-color: #6366f1;
+	box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.floating-label-text {
+	position: absolute;
+	left: 16px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: #9ca3af;
+	font-size: 16px;
+	pointer-events: none;
+	transition: all 0.3s ease;
+}
+
+.floating-input:focus+.floating-label-text, .floating-input:not(:placeholder-shown)+.floating-label-text
+	{
+	top: 12px;
+	font-size: 12px;
+	color: #6366f1;
+	transform: translateY(0);
+}
+
+@media ( max-width : 600px) {
+	.form-container {
+		padding: 30px 20px;
+		margin: 10px;
+	}
+	.form-title {
+		font-size: 24px;
+	}
+}
+
+/* Animation for form appearance */
+.form-container {
+	animation: slideIn 0.6s ease-out;
+}
+
+
+
+to {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+</style>
+</head>
+<body>
+	<div class="form-container">
+		<div class="form-header">
+			<h1 class="form-title">Create Your Profile</h1>
+			<p class="form-subtitle">Tell us about yourself</p>
+		</div>
+<form th:action="@{/kol/saveProfile}" method="POST" th:object="${creator_profile}">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+    <!-- Display name -->
+    <div class="floating-label">
+        <input type="text" class="floating-input" placeholder=" " th:field="*{displayName}" required>
+        <label class="floating-label-text">Nhập Name</label>
+    </div>
+
+    <!-- City -->
+    <div class="floating-label">
+        <input type="text" class="floating-input" placeholder=" " th:field="*{city}" required>
+        <label class="floating-label-text">Nhập City</label>
+    </div>
+
+    <!-- Bio -->
+    <div class="floating-label">
+        <input type="text" class="floating-input" placeholder=" " th:field="*{bio}" required>
+        <label class="floating-label-text">Nhập Bio</label>
+    </div>
+
+    <!-- Platform -->
+    <div class="floating-label">
+        <select class="floating-input" th:field="*{platform}" required>
+            <option value="" disabled selected hidden>Chọn nền tảng</option>
+            <option value="tiktok">TikTok</option>
+            <option value="instagram">Instagram</option>
+            <option value="youtube">YouTube</option>
+        </select>
+        <label class="floating-label-text">Nền tảng MXH</label>
+    </div>
+
+    <!-- Handle -->
+    <div class="floating-label">
+        <input type="text" class="floating-input" placeholder=" " th:field="*{handle}" required>
+        <label class="floating-label-text">Handle / Username</label>
+    </div>
+
+    <!-- Followers -->
+    <div class="floating-label">
+        <input type="number" class="floating-input" placeholder=" " th:field="*{followers}">
+        <label class="floating-label-text">Followers/Subscribers</label>
+    </div>
+
+    <!-- Profile URL -->
+    <div class="floating-label">
+        <input type="url" class="floating-input" placeholder=" " th:field="*{profileUrl}">
+        <label class="floating-label-text">Link trang cá nhân</label>
+    </div>
+
+    <button type="submit" class="submit-btn">Create Profile</button>
+</form>
+
+
+		<div class="form-footer">
+			<p>Your information is secure and private</p>
+		</div>
+	</div>
+	    <button type="button"  class="btn-return" onclick="history.back()">Return</button>
+	
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Danh sách Campaign</title>
+<style>
+body {
+	font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+	background: #f0f2f5;
+	margin: 20px;
+	color: #333;
+}
+
+h2 {
+	text-align: center;
+	color: #2c3e50;
+	margin-bottom: 25px;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+	background: #fff;
+	border-radius: 10px;
+	overflow: hidden;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+th, td {
+	padding: 14px 18px;
+	text-align: left;
+	font-size: 14px;
+}
+
+thead {
+	background: linear-gradient(90deg, #4CAF50, #45a049);
+	color: #fff;
+	text-transform: uppercase;
+	font-size: 13px;
+	letter-spacing: 0.5px;
+}
+
+tr:nth-child(even) {
+	background: #f9fbfd;
+}
+
+tr:hover {
+	background: #eef6f3;
+	transition: 0.2s ease-in-out;
+}
+
+td {
+	color: #444;
+}
+
+td.currency {
+	font-weight: bold;
+	color: #2c7a7b;
+}
+
+td.description {
+	max-width: 250px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.btn-back {
+	display: inline-block;
+	margin: 20px 0;
+	padding: 10px 18px;
+	background: #3498db;
+	color: #fff;
+	text-decoration: none;
+	border-radius: 6px;
+	font-size: 14px;
+	transition: background 0.3s;
+}
+
+.btn-back:hover {
+	background: #2980b9;
+}
+
+.container {
+	max-width: 1100px;
+	margin: 0 auto;
+}
+</style>
+</head>
+<body>
+	<div class="container">
+		<h2>📋 Danh sách Campaign</h2>
+
+<table>
+    <thead>
+      <tr>
+        <th>Brand</th>
+        <th>Tên Campaign</th>
+        <th>Ngân sách</th>
+        <th>Ngày bắt đầu</th>
+        <th>Ngày kết thúc</th>
+        <th>Mô tả</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- dùng 'c' nhất quán -->
+      <tr th:each="c : ${campaigns}">
+        <td th:text="${c.brandUser.profile.displayName}"></td>
+        <td th:text="${c.name}"></td>
+
+        <!-- nối chuỗi bằng literal substitution -->
+        <td class="currency"
+            th:text="|${#numbers.formatInteger(c.budgetCents,3,'POINT')}.000 ${c.currency}|">
+        </td>
+
+        <td th:text="${#temporals.format(c.startDate,'dd/MM/yyyy')}"></td>
+        <td th:text="${#temporals.format(c.endDate,'dd/MM/yyyy')}"></td>
+        <td class="description" th:text="${c.brief}"></td>
+
+        <!-- Cột Status: select + data-id là c.id (không phải campaign.id) -->
+        <td>
+          <select class="status-select" th:data-id="${c.id}">
+        <option th:each="s : ${T(com.example.demo.Enum.StatusCP).values()}"
+        th:value="${s}"
+        th:text="${s}"
+        th:selected="${c.status?.name() == s.name()}">
+</option>
+          </select>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <a href="javascript:history.back()" class="btn-back">⬅ Quay lại</a>
+</div>
+
+<script>
+	
+
+  // Lắng nghe thay đổi trạng thái
+  document.querySelectorAll('.status-select').forEach(select => {
+    select.addEventListener('change', function () {
+      const campaignId = this.dataset.id;  // id từ data-id
+      const newStatus  = this.value;       // giá trị enum mới
+
+      fetch(`/campaigns/${campaignId}/status`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        },
+        body: new URLSearchParams({ status: newStatus })
+      })
+      .then(res => {
+        if (res.ok) {
+          alert('Cập nhật trạng thái thành công!');
+        } else {
+          alert('Cập nhật thất bại!');
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert('Có lỗi mạng!');
+      });
+    });
+  });
+</script>
+</body>
+</html>
